@@ -1,0 +1,472 @@
+html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My 2026 Movie Watchlist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --tw-color-primary: #e11d48;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .movie-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+
+        .star {
+            transition: transform 0.2s ease;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .poster {
+            transition: transform 0.3s ease;
+        }
+        
+        .movie-card:hover .poster {
+            transform: scale(1.03);
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- HEADER -->
+        <div class="flex items-center justify-between mb-10">
+            <div class="flex items-center gap-4">
+                <div class="bg-red-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-4xl shadow-inner">🎬</div>
+                <div>
+                    <h1 class="title-font text-5xl tracking-tighter font-semibold">2026 MOVIE WATCHLIST</h1>
+                    <p class="text-zinc-400 text-lg -mt-1">Your personal cinema hub • Track • Rate • Remember</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Stats -->
+                <div id="stats" class="flex items-center gap-8 bg-zinc-900 px-6 py-3 rounded-3xl">
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl">📋</div>
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-zinc-400">To Watch</div>
+                            <div id="to-watch-count" class="text-4xl font-semibold text-white">0</div>
+                        </div>
+                    </div>
+                    <div class="h-10 w-px bg-zinc-700"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl">✅</div>
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-zinc-400">Watched</div>
+                            <div id="watched-count" class="text-4xl font-semibold text-emerald-400">0</div>
+                        </div>
+                    </div>
+                    <div class="h-10 w-px bg-zinc-700"></div>
+                    <div class="flex-1 min-w-[180px]">
+                        <div class="text-xs uppercase tracking-widest text-zinc-400 mb-1 flex justify-between">
+                            <span>PROGRESS</span>
+                            <span id="progress-text" class="font-medium">0%</span>
+                        </div>
+                        <div class="h-2.5 bg-zinc-800 rounded-3xl overflow-hidden">
+                            <div id="progress-bar" class="h-2.5 bg-gradient-to-r from-red-500 to-emerald-400 rounded-3xl w-0 transition-all duration-700"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="clearAllMovies()" 
+                        class="flex items-center gap-2 bg-zinc-900 hover:bg-red-950 text-red-400 hover:text-red-300 px-5 py-3 rounded-3xl transition-colors">
+                    <span class="text-xl">🗑️</span>
+                    <span class="font-medium">Clear All</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ADD MOVIE FORM -->
+        <div class="bg-zinc-900 rounded-3xl p-8 mb-12 shadow-2xl">
+            <h2 class="text-xl font-medium mb-6 flex items-center gap-2">
+                <span class="text-2xl">✚</span> 
+                ADD A NEW MOVIE TO YOUR 2026 LIST
+            </h2>
+            
+            <form id="add-form" onsubmit="addMovie(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-5">
+                    <input 
+                        id="title-input"
+                        type="text" 
+                        required
+                        placeholder="Movie title (e.g. Dune: Messiah)"
+                        class="w-full bg-zinc-800 text-white placeholder:text-zinc-400 px-6 py-5 rounded-3xl focus:outline-none focus:ring-2 focus:ring-red-500 text-lg">
+                </div>
+                
+                <div class="md:col-span-4">
+                    <input 
+                        id="poster-input"
+                        type="text" 
+                        placeholder="Poster image URL (https://...)"
+                        class="w-full bg-zinc-800 text-white placeholder:text-zinc-400 px-6 py-5 rounded-3xl focus:outline-none focus:ring-2 focus:ring-red-500 text-lg">
+                </div>
+                
+                <div class="md:col-span-2">
+                    <input 
+                        id="year-input"
+                        type="number" 
+                        value="2026"
+                        min="2020"
+                        max="2030"
+                        class="w-full bg-zinc-800 text-white px-6 py-5 rounded-3xl focus:outline-none focus:ring-2 focus:ring-red-500 text-lg text-center">
+                </div>
+                
+                <div class="md:col-span-1">
+                    <button type="submit"
+                            class="w-full h-full bg-red-600 hover:bg-red-700 text-white font-semibold rounded-3xl text-xl flex items-center justify-center gap-2 transition-all active:scale-95">
+                        ADD
+                        <span class="text-2xl">→</span>
+                    </button>
+                </div>
+            </form>
+            
+            <p class="text-xs text-zinc-500 mt-3 flex items-center gap-1">
+                💡 Tip: Paste any direct image link (IMDb, TMDB, Google Images, etc.). The poster will appear instantly!
+            </p>
+        </div>
+
+        <!-- MOVIE LISTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            
+            <!-- TO WATCH SECTION -->
+            <div>
+                <div class="flex items-center justify-between mb-6 px-1">
+                    <h2 class="text-3xl font-semibold flex items-center gap-3">
+                        📋 TO WATCH
+                        <span id="to-watch-count-header" class="bg-zinc-800 text-zinc-400 text-sm px-4 h-8 rounded-3xl flex items-center font-medium">0 movies</span>
+                    </h2>
+                    <div onclick="sortList('to-watch')" class="text-zinc-400 hover:text-white cursor-pointer flex items-center gap-1 text-sm">
+                        <span>SORT</span>
+                        <span class="text-lg">↓</span>
+                    </div>
+                </div>
+                
+                <div id="to-watch-list" class="grid grid-cols-1 sm:grid-cols-2 gap-6 min-h-[300px]">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            
+            <!-- WATCHED SECTION -->
+            <div>
+                <div class="flex items-center justify-between mb-6 px-1">
+                    <h2 class="text-3xl font-semibold flex items-center gap-3">
+                        ✅ WATCHED
+                        <span id="watched-count-header" class="bg-emerald-900 text-emerald-300 text-sm px-4 h-8 rounded-3xl flex items-center font-medium">0 movies</span>
+                    </h2>
+                    <div onclick="sortList('watched')" class="text-zinc-400 hover:text-white cursor-pointer flex items-center gap-1 text-sm">
+                        <span>SORT</span>
+                        <span class="text-lg">↓</span>
+                    </div>
+                </div>
+                
+                <div id="watched-list" class="grid grid-cols-1 sm:grid-cols-2 gap-6 min-h-[300px]">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER / HELP -->
+        <div class="mt-20 text-center text-zinc-500 text-sm border-t border-zinc-800 pt-8">
+            <p>💾 Your list is automatically saved in your browser (localStorage). Refresh the page anytime — your movies stay here.</p>
+            <p class="mt-2">Made as a single-file website • Just save this as <strong>index.html</strong> and open it!</p>
+            <p class="mt-6 text-xs">Features: Add movies with posters • Checklist (Watched) • 5-star rating • Personal notes ("How did you feel?") • Beautiful responsive design</p>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script already loaded via CDN — classes work immediately
+        
+        let movies = []
+        
+        // Load movies from localStorage (persists forever in your browser)
+        function loadMovies() {
+            const saved = localStorage.getItem('movies2026')
+            if (saved) {
+                movies = JSON.parse(saved)
+            } else {
+                // Demo movies so the page looks great right away (you can delete them anytime)
+                movies = [
+                    {
+                        id: 1741000000001,
+                        title: "Dune: Messiah",
+                        poster: "https://picsum.photos/id/1015/300/450",
+                        year: 2026,
+                        watched: false,
+                        rating: 0,
+                        notes: ""
+                    },
+                    {
+                        id: 1741000000002,
+                        title: "Avatar: Fire and Ash",
+                        poster: "https://picsum.photos/id/133/300/450",
+                        year: 2025,
+                        watched: false,
+                        rating: 0,
+                        notes: ""
+                    },
+                    {
+                        id: 1741000000003,
+                        title: "Superman",
+                        poster: "https://picsum.photos/id/201/300/450",
+                        year: 2025,
+                        watched: true,
+                        rating: 5,
+                        notes: "Absolutely epic visuals and story. Best Superman yet!"
+                    },
+                    {
+                        id: 1741000000004,
+                        title: "The Batman Part II",
+                        poster: "https://picsum.photos/id/870/300/450",
+                        year: 2026,
+                        watched: false,
+                        rating: 0,
+                        notes: ""
+                    }
+                ]
+                saveMovies()
+            }
+            renderAll()
+        }
+        
+        function saveMovies() {
+            localStorage.setItem('movies2026', JSON.stringify(movies))
+        }
+        
+        // Create the HTML for a single movie card
+        function createMovieCard(movie) {
+            const starsHTML = Array.from({ length: 5 }, (_, i) => {
+                const filled = i < movie.rating ? 'text-yellow-400' : 'text-zinc-400'
+                return `<span onclick="setRating(${movie.id}, ${i + 1}); event.stopImmediatePropagation()" class="star text-4xl cursor-pointer ${filled}">★</span>`
+            }).join('')
+            
+            return `
+            <div class="movie-card bg-zinc-900 rounded-3xl overflow-hidden shadow-xl flex flex-col">
+                <!-- Poster -->
+                <div class="relative">
+                    <img src="${movie.poster}" 
+                         alt="${movie.title}"
+                         class="poster w-full aspect-[2/3] object-cover"
+                         onerror="this.onerror=null;this.src='https://picsum.photos/id/870/300/450'">
+                    <div class="absolute top-4 right-4 bg-black/70 text-xs font-medium px-3 py-1 rounded-2xl backdrop-blur-md">
+                        ${movie.year}
+                    </div>
+                    ${movie.watched ? 
+                        `<div class="absolute top-4 left-4 bg-emerald-500 text-white text-xs font-bold px-4 py-1 rounded-2xl flex items-center gap-1 shadow-md">
+                            <span>✅</span> WATCHED
+                        </div>` : ''}
+                </div>
+                
+                <!-- Content -->
+                <div class="p-6 flex-1 flex flex-col">
+                    <h3 class="font-semibold text-xl leading-tight mb-4 line-clamp-2">${movie.title}</h3>
+                    
+                    <!-- Checklist -->
+                    <label class="flex items-center gap-3 mb-6 cursor-pointer">
+                        <input type="checkbox" 
+                               ${movie.watched ? 'checked' : ''}
+                               onchange="toggleWatched(${movie.id}); event.stopImmediatePropagation()"
+                               class="w-5 h-5 accent-red-600 cursor-pointer">
+                        <span class="text-sm font-medium text-zinc-300">Mark as watched</span>
+                    </label>
+                    
+                    <!-- How did you feel? (Stars) -->
+                    <div class="mb-6">
+                        <div class="text-xs uppercase text-zinc-400 mb-2 tracking-widest">How did you feel?</div>
+                        <div class="flex gap-1">
+                            ${starsHTML}
+                        </div>
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="flex-1 flex flex-col">
+                        <div class="text-xs uppercase text-zinc-400 mb-2 tracking-widest">Your thoughts</div>
+                        <textarea 
+                            oninput="updateNotes(${movie.id}, this.value)"
+                            class="flex-1 bg-zinc-800 focus:bg-white focus:text-zinc-950 placeholder:text-zinc-500 text-sm px-4 py-4 rounded-2xl resize-none focus:outline-none transition-colors"
+                            placeholder="Loved the ending... hated the villain...">${movie.notes || ''}</textarea>
+                    </div>
+                    
+                    <!-- Delete -->
+                    <button onclick="deleteMovie(${movie.id}); event.stopImmediatePropagation()" 
+                            class="mt-6 flex items-center justify-center gap-2 text-red-400 hover:text-red-500 text-sm font-medium py-2 transition-colors">
+                        <span class="text-lg">🗑</span>
+                        DELETE MOVIE
+                    </button>
+                </div>
+            </div>`
+        }
+        
+        // Render both lists
+        function renderAll() {
+            const toWatchContainer = document.getElementById('to-watch-list')
+            const watchedContainer = document.getElementById('watched-list')
+            
+            const toWatch = movies.filter(m => !m.watched)
+            const watched = movies.filter(m => m.watched)
+            
+            // To Watch
+            toWatchContainer.innerHTML = toWatch.length === 0 
+                ? `<div class="col-span-full bg-zinc-900/50 border border-dashed border-zinc-700 rounded-3xl py-16 text-center text-zinc-400">
+                     <div class="text-5xl mb-4">📋</div>
+                     <p class="text-lg">No movies yet...</p>
+                     <p class="text-sm mt-1">Add some films above to start your 2026 journey!</p>
+                   </div>`
+                : toWatch.map(movie => createMovieCard(movie)).join('')
+            
+            // Watched
+            watchedContainer.innerHTML = watched.length === 0 
+                ? `<div class="col-span-full bg-zinc-900/50 border border-dashed border-zinc-700 rounded-3xl py-16 text-center text-zinc-400">
+                     <div class="text-5xl mb-4">🎟️</div>
+                     <p class="text-lg">Nothing watched yet</p>
+                     <p class="text-sm mt-1">When you finish a movie, check it off and share how you felt!</p>
+                   </div>`
+                : watched.map(movie => createMovieCard(movie)).join('')
+            
+            // Update stats
+            const total = movies.length
+            const watchedCount = watched.length
+            const progress = total > 0 ? Math.round((watchedCount / total) * 100) : 0
+            
+            document.getElementById('to-watch-count').textContent = toWatch.length
+            document.getElementById('watched-count').textContent = watchedCount
+            document.getElementById('to-watch-count-header').textContent = `${toWatch.length} movies`
+            document.getElementById('watched-count-header').textContent = `${watchedCount} movies`
+            document.getElementById('progress-bar').style.width = `${progress}%`
+            document.getElementById('progress-text').textContent = `${progress}%`
+        }
+        
+        // Add new movie
+        function addMovie(e) {
+            e.preventDefault()
+            
+            const title = document.getElementById('title-input').value.trim()
+            let poster = document.getElementById('poster-input').value.trim()
+            const year = parseInt(document.getElementById('year-input').value) || 2026
+            
+            if (!title) return
+            
+            // Default beautiful poster if none provided
+            if (!poster) {
+                poster = `https://picsum.photos/id/${100 + Math.floor(Math.random() * 800)}/300/450`
+            }
+            
+            const newMovie = {
+                id: Date.now(),
+                title: title,
+                poster: poster,
+                year: year,
+                watched: false,
+                rating: 0,
+                notes: ''
+            }
+            
+            movies.unshift(newMovie) // newest on top
+            saveMovies()
+            renderAll()
+            
+            // Clear form
+            document.getElementById('add-form').reset()
+            document.getElementById('year-input').value = '2026'
+            
+            // Little celebration animation
+            const btn = document.querySelector('button[type="submit"]')
+            btn.innerHTML = '✅ ADDED!'
+            setTimeout(() => {
+                btn.innerHTML = `ADD <span class="text-2xl">→</span>`
+            }, 1200)
+        }
+        
+        // Toggle watched status
+        function toggleWatched(id) {
+            const movie = movies.find(m => m.id === id)
+            if (movie) {
+                movie.watched = !movie.watched
+                saveMovies()
+                renderAll()
+            }
+        }
+        
+        // Update rating
+        function setRating(id, rating) {
+            const movie = movies.find(m => m.id === id)
+            if (movie) {
+                movie.rating = rating
+                saveMovies()
+                renderAll()
+            }
+        }
+        
+        // Update notes (live, no full re-render needed)
+        function updateNotes(id, value) {
+            const movie = movies.find(m => m.id === id)
+            if (movie) {
+                movie.notes = value
+                saveMovies()
+                // No render — textarea stays focused and typing is smooth
+            }
+        }
+        
+        // Delete a movie
+        function deleteMovie(id) {
+            if (confirm('Delete this movie from your 2026 list?')) {
+                movies = movies.filter(m => m.id !== id)
+                saveMovies()
+                renderAll()
+            }
+        }
+        
+        // Clear entire list
+        function clearAllMovies() {
+            if (confirm('🗑️ Delete EVERY movie from your watchlist?\n\nThis cannot be undone.')) {
+                movies = []
+                saveMovies()
+                renderAll()
+            }
+        }
+        
+        // Simple sort (by year descending)
+        function sortList(section) {
+            if (section === 'to-watch') {
+                const toWatch = movies.filter(m => !m.watched)
+                movies = movies.filter(m => m.watched).concat(
+                    toWatch.sort((a, b) => b.year - a.year)
+                )
+            } else {
+                const watched = movies.filter(m => m.watched)
+                movies = movies.filter(m => !m.watched).concat(
+                    watched.sort((a, b) => b.year - a.year)
+                )
+            }
+            saveMovies()
+            renderAll()
+        }
+        
+        // Initialize everything when the page loads
+        window.onload = loadMovies
+    </script>
+</body>
+</html>
+
